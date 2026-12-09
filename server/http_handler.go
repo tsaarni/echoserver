@@ -75,6 +75,8 @@ func (h *HTTPHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.uploadHandler(w, r)
 	case r.URL.Path == "/metrics":
 		promhttp.Handler().ServeHTTP(w, r)
+	case r.URL.Path == "/orca":
+		orcaHandler(w, r)
 	default:
 		h.echoHandler(w, r)
 	}

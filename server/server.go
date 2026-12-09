@@ -18,7 +18,7 @@ import (
 func Start(files fs.FS, envContext map[string]string, serveDirs map[string]string, httpAddr, httpsAddr, certFile, keyFile, keyLogFile string) (func(), chan error, error) {
 	handler := createMuxHandler(files, envContext, serveDirs)
 
-	wrappedHandler := MetricsMiddleware(handler)
+	wrappedHandler := MetricsMiddleware(orcaMiddleware(handler))
 
 	httpServer := newHTTPServer(httpAddr, wrappedHandler)
 	httpsServer, err := newHTTPSServer(httpsAddr, certFile, keyFile, keyLogFile, wrappedHandler)

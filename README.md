@@ -500,6 +500,54 @@ http_requests_total{method="GET",status_code="200"} 5
 
 </details>
 
+#### <code>/orca</code> - Load reports for client-side load balancing.
+
+<details>
+
+##### Description
+
+Configures the ORCA load report used by Envoy's [client-side weighted round robin](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/load_balancing_policies/client_side_weighted_round_robin/v3/client_side_weighted_round_robin.proto) load balancer.
+The report is sent in response headers or trailers of every HTTP and gRPC response, and streamed over gRPC (out-of-band reporting).
+The configuration is per server instance.
+
+`GET` returns the configuration, `PUT` replaces it and `DELETE` resets it.
+
+##### Parameters
+
+The `PUT` request body is a JSON object with the following fields:
+
+| Name      | Description                                                                                                   | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------- | ------- |
+| `report`  | Load report, see [`orca_load_report.proto`](proto/xds/data/orca/v3/orca_load_report.proto). Fields that are 0 are not sent. | `{}`    |
+| `header`  | Report format in response headers: `none`, `text`, `json`, `bin` or `native`.                                  | `none`  |
+| `trailer` | Report format in response trailers: `none`, `text`, `json`, `bin` or `native`.                                 | `none`  |
+| `oob`     | Out-of-band reporting: `send`, `none` (send nothing) or `unimplemented` (reject the stream).                  | `send`  |
+
+The formats `text`, `json` and `bin` use the `endpoint-load-metrics` header, and `native` uses `endpoint-load-metrics-bin`.
+
+##### Responses
+
+| Status          | Description                     |
+| --------------- | ------------------------------- |
+| 200 OK          | Configuration in JSON format.   |
+| 204 No Content  | Configuration reset.            |
+| 400 Bad Request | Invalid configuration.          |
+
+##### Example
+
+```console
+$ http PUT http://localhost:8080/orca report:='{"cpu_utilization":0.8,"rps_fractional":100}' header=text
+$ http http://localhost:8080/
+```
+
+```http
+HTTP/1.1 200 OK
+Endpoint-Load-Metrics: TEXT cpu_utilization=0.8, rps_fractional=100
+...
+```
+
+</details>
+
 #### <code>/grpc.EchoService/Echo</code> - A gRPC endpoint that returns request details.
 
 <details>

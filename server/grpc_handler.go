@@ -11,6 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 
 	pb "github.com/tsaarni/echoserver/proto"
+	orcaservice "github.com/tsaarni/echoserver/proto/xds/service/orca/v3"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -37,6 +38,7 @@ func NewGRPCEchoService(envContext map[string]string) *grpc.Server {
 		grpc.StatsHandler(grpcBytesStatsHandler{}),
 	)
 	pb.RegisterEchoServiceServer(grpcServer, echoService)
+	orcaservice.RegisterOpenRcaServiceServer(grpcServer, orcaOOBService{})
 	reflection.Register(grpcServer)
 	metrics.InitializeMetrics(grpcServer)
 
